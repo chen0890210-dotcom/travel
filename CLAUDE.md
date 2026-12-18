@@ -11,7 +11,9 @@
 - `const DAYS = `：北海道 10 天行程資料（每天的 items、stay、note）。
 - `/* world map */`、`renderWorld`：首頁地圖與插圖；`/* ===== team animation ===== */`：三人走路與飛機動畫。
 - `/* ===== trip backgrounds ===== */`：各旅程背景插畫與選單插畫。
-- `const TRIPS = [`：Hamburger Menu 的旅程清單；新增旅程要加在這裡，並在 `show()` 的路由加上對應的 hash。
+- `const TRIPS = [`：旅程清單（名稱、起訖日期 `start`／`end`、`links`、`views`）。**首頁（`#home`，也是網址沒有 hash 時的預設頁）和選單都由日期自動排序分層**：進行中 → 即將出發（越快出發越上面）→ 已結束（沉到最下層），不用手動調整。新增旅程要加在這裡，在 `show()` 的路由加上 hash，並補 `TRIP_ART`／`TRIP_THEME`（首頁卡片插圖與背景主題）。
+- 路由：`#home` 首頁；北海道 `#overview`、`#cost`、`#day1`–`#day10`；石垣島 `#ishigaki`、`#ig1`–`#ig8`。每日頁共用 `renderDay(d, cfg)`，北海道用 `HK`、石垣島用 `IG`。
+- `IG_DAYS`、`IG_PACK`、`renderIslandMap`：石垣島目前是空白骨架（每天「待安排」），補行程就改 `IG_DAYS` 的 `items`／`stay`；**石垣島還沒有記帳本**，記帳（`TRIP_ID`、Firestore 規則）只屬於北海道，不要動。
 - `/* ===== ledger ===== */`：記帳、分攤（平均或自訂金額）、日幣/台幣分開計與結算、匯率（手動輸入即存並同步，或按「改用網路最新匯率」）。
 - `FIREBASE_CONFIG`、`TRIP_ID`：記帳同步用的 Firestore 設定；資料在 `trips/{TRIP_ID}/expenses`，共用匯率在 `trips/{TRIP_ID}/meta/rate`。Firebase SDK 版本寫在 `connectFirebase()` 的 `FB` 網址裡，只在第一次進「錢錢」頁才載入。
 
