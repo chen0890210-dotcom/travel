@@ -369,7 +369,7 @@ body[data-trip="ishigaki"] .bgart img{opacity:.3}
 .tc-main{display:block;text-decoration:none;padding:16px 124px 10px 16px;min-height:92px}
 .tc-main h3{margin:8px 0 0;font-size:22px;letter-spacing:.08em;font-weight:700;line-height:1.35}
 .tripcard.done .tc-main h3{color:var(--muted)}
-.tc-date{margin-top:2px;font-size:13.5px;color:var(--muted)}
+.tc-date{margin-top:2px;font-size:13.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:0 12px}
 .tc-sub{margin-top:2px;font-size:14px}
 .tc-chip{display:inline-flex;align-items:baseline;gap:6px;font-family:var(--type);font-size:12px;letter-spacing:.1em;border:1px dashed var(--ink);border-radius:3px;padding:1px 9px}
 .tc-chip b{font-size:17px;color:var(--rose-t)}
@@ -505,7 +505,8 @@ function sortedTrips(){
 }
 function tripRange(t){
   const s = tripDate(t.start), e = tripDate(t.end), n = Math.round((e - s) / 86400000) + 1;
-  return s.getFullYear() + '/' + String(s.getMonth() + 1).padStart(2, '0') + '/' + String(s.getDate()).padStart(2, '0') + '（' + WEEK[s.getDay()] + '）– ' + String(e.getMonth() + 1).padStart(2, '0') + '/' + String(e.getDate()).padStart(2, '0') + '（' + WEEK[e.getDay()] + '）・<span class="nb">' + n + ' 天 ' + (n - 1) + ' 夜</span>';
+  const range = s.getFullYear() + '/' + String(s.getMonth() + 1).padStart(2, '0') + '/' + String(s.getDate()).padStart(2, '0') + '（' + WEEK[s.getDay()] + '）– ' + String(e.getMonth() + 1).padStart(2, '0') + '/' + String(e.getDate()).padStart(2, '0') + '（' + WEEK[e.getDay()] + '）';
+  return [range, n + ' 天 ' + (n - 1) + ' 夜'];
 }
 function tripChip(t){
   const st = tripStatus(t);
@@ -515,7 +516,7 @@ function tripChip(t){
 }
 function tripCard(t){
   const st = tripStatus(t);
-  let h = '<li class="tripcard ' + st + '"><a class="tc-main" href="' + t.href + '">' + tripChip(t) + '<h3>' + esc(t.name) + '</h3><div class="tc-date">' + tripRange(t) + '</div><div class="tc-sub">' + esc(t.sub) + '</div></a>';
+  let h = '<li class="tripcard ' + st + '"><a class="tc-main" href="' + t.href + '">' + tripChip(t) + '<h3>' + esc(t.name) + '</h3><div class="tc-date">' + tripRange(t).map(x => '<span class="nb">' + x + '</span>').join('') + '</div><div class="tc-sub">' + esc(t.sub) + '</div></a>';
   h += '<span class="tc-art" aria-hidden="true">' + (TRIP_ART[t.id] || []).map(k => '<img src="' + FE(k) + '" alt="">').join('') + '</span>';
   return h + '<div class="tc-acts">' + t.links.map(l => '<a class="map" href="' + l[1] + '">' + esc(l[0]) + '</a>').join('') + '</div></li>';
 }
@@ -575,7 +576,7 @@ function renderIslandMap(){
 }
 function renderIshigaki(){
   const t = TRIPS.find(x => x.id === 'ishigaki'), st = tripStatus(t);
-  let h = '<section class="stagehead" style="--c:var(--blue)"><a class="backhome" href="#home">← 所有旅程</a><div class="kicker"><b>' + (st === 'soon' ? 'NEXT TRIP' : st === 'now' ? 'NOW' : 'TRIP') + '</b>　' + (st === 'soon' ? '下一趟旅程' : st === 'now' ? '旅程進行中' : '已結束') + '</div><h1>石垣島</h1><div class="route"><span>' + tripRange(t) + '</span><span>行程規劃中</span></div>';
+  let h = '<section class="stagehead" style="--c:var(--blue)"><a class="backhome" href="#home">← 所有旅程</a><div class="kicker"><b>' + (st === 'soon' ? 'NEXT TRIP' : st === 'now' ? 'NOW' : 'TRIP') + '</b>　' + (st === 'soon' ? '下一趟旅程' : st === 'now' ? '旅程進行中' : '已結束') + '</div><h1>石垣島</h1><div class="route">' + tripRange(t).map(x => '<span class="nb">' + x + '</span>').join('') + '<span class="nb">行程規劃中</span></div>';
   if (st === 'soon') h += '<div class="count" style="margin-top:12px">距離出發還有 <b>' + Math.round((tripDate(t.start) - today0()) / 86400000) + '</b> 天</div>';
   h += '</section><div class="isle" role="img" aria-label="石垣島插圖"><img src="' + FE('sun') + '" alt="" class="i-sun"><img src="' + FE('palm') + '" alt="" class="i-palm"><img src="' + FE('beach') + '" alt="" class="i-beach"><img src="' + FE('turtle') + '" alt="" class="i-turtle"><img src="' + FE('fish') + '" alt="" class="i-fish"><img src="' + FE('hibiscus') + '" alt="" class="i-hib"></div>';
   h += '<div class="pend-card"><strong>行程建置中</strong><p style="margin:4px 0 0;font-size:14.5px;color:var(--muted)">8 天的架構已經先搭好，每天先放「待安排」。決定好航班、住宿和想去的地方後告訴我，就能補上每天的行程。記帳本這次還沒有開。</p></div>';
